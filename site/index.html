@@ -187,7 +187,7 @@ dl.spec dt{color:var(--muted)} dl.spec dd{margin:0;overflow-wrap:anywhere}
 .lk-txt span{color:var(--fg2);font-size:13px}
 .lk-plus{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--fg2);font-size:22px;font-weight:300;border-radius:50%}
 .lk-plus:hover{background:var(--plate)}
-.lk-name{margin:8px 0 0;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.4;overflow-wrap:anywhere}
+.lk-name{margin:0;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.4;overflow-wrap:anywhere}
 .lk-meta{margin:0;color:var(--muted);font-size:14px}
 .lk-cta{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:15px;margin-top:4px}
 .lk-cta:hover{background:#000}
@@ -269,14 +269,10 @@ var TAB_SITE = 'ข้อมูลเว็บ';
   }
   function stageItem(it, i){
     var d = i - ui.at, src = d === 0 ? (it[ui.ss] || '') : it.front, si = sides(it).map(function(x){ return x[0]; }).indexOf(ui.ss) + 1;
-    return '<button type="button" class="s-item' + (src ? ' hasimg' : '') + (d === 0 ? ' is-c' : '') + (st(it) === 'sold' ? ' is-sold' : '') + '" data-si="' + i + '" style="' + sstyle(d) + '"' + (Math.abs(d) > 2 ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + (d === 0 ? (it.back ? 'พลิกดูอีกด้าน ' : '') : 'เลือก ') + esc(it.name) + '">' + badge(it) + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" draggable="false">' : AMULET) + '<span class="s-pin">' + (si || 1) + '</span></button>';
+    return '<button type="button" class="s-item' + (src ? ' hasimg' : '') + (d === 0 ? ' is-c' : '') + (st(it) === 'sold' ? ' is-sold' : '') + '" data-si="' + i + '" style="' + sstyle(d) + '"' + (Math.abs(d) > 2 ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + (d === 0 ? (it.back ? 'พลิกดูอีกด้าน ' : '') : 'เลือก ') + esc(it.name) + '">' + badge(it) + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" draggable="false">' : AMULET) + '</button>';
   }
   function panel(it){
-    var ps = sides(it), h = '<div class="lk-head"><b>ในองค์นี้</b><span>' + ps.length + ' รูป</span></div>';
-    ps.forEach(function(x, n){
-      var src = (it[x[0]] || '').replace('&sz=w1200', '&sz=w400');
-      h += '<div class="lk-piece" role="button" tabindex="0" data-ss="' + x[0] + '" aria-pressed="' + (ui.ss === x[0]) + '"><span class="lk-thumb">' + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : AMULET.replace('width="60" height="75"', 'width="28" height="35"')) + '<i>' + (n + 1) + '</i></span><span class="lk-txt"><small>' + esc(it.cat) + '</small><b>' + x[1] + '</b><span>' + (src ? ST_LABEL[st(it)] : 'ยังไม่มีรูป') + '</span></span><span class="lk-plus" data-act="sview" data-side="' + x[0] + '" role="button" aria-label="ซูมดู' + x[1] + '">+</span></div>';
-    });
+    var h = '';
     h += '<h3 class="lk-name">' + esc(it.name) + '</h3>' + (meta(it) ? '<p class="lk-meta">' + meta(it) + '</p>' : '');
     if (st(it) === 'ask') h += '<button type="button" class="lk-cta" data-act="ask"><span>สอบถามองค์นี้</span><span aria-hidden="true">→</span></button>';
     else if (st(it) === 'sold') h += '<p class="lk-sold">องค์นี้มีเจ้าของแล้ว จัดแสดงไว้เพื่อชม</p>';
