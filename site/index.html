@@ -671,7 +671,7 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     B.forEach(function(r, i){
       var dis = ui.saving || r.done ? ' disabled' : '';
       var pic = function(side, label){ var src = r[side + 'Data']; return '<label class="bpic" title="' + label + '">' + (src ? '<img src="' + src + '" alt="">' : label) + (r.done ? '' : '<input type="file" accept="image/*" data-bpic="' + i + '|' + side + '" aria-label="' + label + ' แถว ' + (i + 1) + '"' + dis + '>') + '</label>'; };
-      h += '<div class="brow' + (r.done ? ' ok' : r.err ? ' bad' : '') + '"><div class="bpics">' + pic('front', 'รูปหน้า') + pic('back', 'รูปหลัง') + '</div><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><div class="bfl">'
+      h += '<div class="brow' + (r.done ? ' ok' : r.err ? ' bad' : '') + '"><div class="bpics">' + pic('front', 'รูปหน้า') + pic('back', 'รูปหลัง') + pic('extra', 'รูปเพิ่ม') + '</div><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><div class="bfl">'
         + '<div class="fld"><input data-b="' + i + '|name" placeholder="ชื่อพระ" value="' + esc(r.name) + '" aria-label="ชื่อพระ แถว ' + (i + 1) + '"' + dis + '></div>'
         + '<div class="fld"><input data-b="' + i + '|cat" list="cats" placeholder="หมวด" value="' + esc(r.cat) + '" aria-label="หมวด แถว ' + (i + 1) + '"' + dis + '></div>'
         + '<div class="fld"><select data-b="' + i + '|status" aria-label="สถานะ แถว ' + (i + 1) + '"' + dis + '>' + ['โชว์', 'สอบถาม', 'ขายแล้ว'].map(function(o){ return '<option' + (o === r.status ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>'
