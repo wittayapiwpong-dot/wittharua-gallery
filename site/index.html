@@ -134,6 +134,11 @@ dl.spec dt{color:var(--muted)} dl.spec dd{margin:0;overflow-wrap:anywhere}
 .s-foot{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}
 .s-nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
 .s-nav:hover{border-color:var(--fg)}
+.s-zoom{position:absolute;right:0;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px}
+.s-zoom:hover{background:#000}
+.s-foot{position:relative}
+@media (max-width:640px){.s-zoom span{display:none}.s-zoom{padding:0;width:44px;justify-content:center}}
+.s-item.is-c{cursor:pointer}
 .s-count{min-width:72px;text-align:center;color:var(--muted);font-size:13px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
 .lk{display:flex;flex-direction:column;gap:12px;min-width:0}
 .lk-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -233,7 +238,7 @@ var TAB_SITE = 'ข้อมูลเว็บ';
   }
   function stageItem(it, i){
     var d = i - ui.at, src = d === 0 ? (it[ui.ss] || '') : it.front, si = sides(it).map(function(x){ return x[0]; }).indexOf(ui.ss) + 1;
-    return '<button type="button" class="s-item' + (src ? ' hasimg' : '') + (d === 0 ? ' is-c' : '') + (st(it) === 'sold' ? ' is-sold' : '') + '" data-si="' + i + '" style="' + sstyle(d) + '"' + (Math.abs(d) > 2 ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + (d === 0 ? 'ซูมดู ' : 'เลือก ') + esc(it.name) + '">' + badge(it) + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" draggable="false">' : AMULET) + '<span class="s-pin">' + (si || 1) + '</span></button>';
+    return '<button type="button" class="s-item' + (src ? ' hasimg' : '') + (d === 0 ? ' is-c' : '') + (st(it) === 'sold' ? ' is-sold' : '') + '" data-si="' + i + '" style="' + sstyle(d) + '"' + (Math.abs(d) > 2 ? ' tabindex="-1" aria-hidden="true"' : '') + ' aria-label="' + (d === 0 ? (it.back ? 'พลิกดูอีกด้าน ' : '') : 'เลือก ') + esc(it.name) + '">' + badge(it) + (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" draggable="false">' : AMULET) + '<span class="s-pin">' + (si || 1) + '</span></button>';
   }
   function panel(it){
     var ps = sides(it), h = '<div class="lk-head"><b>ในองค์นี้</b><span>' + ps.length + ' รูป</span></div>';
@@ -249,10 +254,22 @@ var TAB_SITE = 'ข้อมูลเว็บ';
   }
   function look(L){
     if (ui.at >= L.length) ui.at = 0;
-    var h = '<div class="look"><div style="min-width:0"><h2>ส่องพระทีละองค์.</h2><p class="sub">ปัดซ้าย–ขวา หรือแตะองค์ข้าง ๆ เพื่อเลื่อน · แตะองค์กลางเพื่อซูม</p><div class="stage" id="stage">';
+    var h = '<div class="look"><div style="min-width:0"><h2>ส่องพระทีละองค์.</h2><p class="sub">ปัดซ้าย–ขวา หรือแตะองค์ข้าง ๆ เพื่อเลื่อน · แตะองค์กลางเพื่อพลิกดูด้านหลัง</p><div class="stage" id="stage">';
     L.forEach(function(it, i){ h += stageItem(it, i); });
-    h += '</div><div class="s-foot"><button type="button" class="s-nav" data-act="sprev" aria-label="องค์ก่อนหน้า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><span class="s-count" id="scount">' + pad2(ui.at + 1) + ' / ' + pad2(L.length) + '</span><button type="button" class="s-nav" data-act="snext" aria-label="องค์ถัดไป"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button></div></div>';
+    h += '</div><div class="s-foot"><button type="button" class="s-nav" data-act="sprev" aria-label="องค์ก่อนหน้า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><span class="s-count" id="scount">' + pad2(ui.at + 1) + ' / ' + pad2(L.length) + '</span><button type="button" class="s-nav" data-act="snext" aria-label="องค์ถัดไป"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button><button type="button" class="s-zoom" data-act="sview" aria-label="ซูมดูรูปใหญ่"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16.5 16.5L21 21"/></svg><span>ซูม</span></button></div></div>';
     return h + '<aside class="lk" id="lk" aria-live="polite">' + panel(L[ui.at]) + '</aside></div>';
+  }
+  function flip(){
+    var L = list(), it = L[ui.at]; if (!it || !it.back) return;
+    var next = ui.ss === 'front' ? 'back' : 'front';
+    var c = document.querySelector('#stage .s-item.is-c img');
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!c || reduce || !c.animate) { ui.ss = next; goStage(ui.at); return; }
+    c.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 160, easing: 'ease-in' }).onfinish = function(){
+      ui.ss = next; goStage(ui.at);
+      var n = document.querySelector('#stage .s-item.is-c img');
+      if (n) n.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 180, easing: 'ease-out' });
+    };
   }
   function goStage(i){
     var L = list(), stage = document.getElementById('stage'); if (!stage || !L.length) return;
@@ -319,8 +336,8 @@ var TAB_SITE = 'ข้อมูลเว็บ';
     var a = t.getAttribute('data-act'), n = list().length;
     if (swiped) { swiped = false; if (t.hasAttribute('data-si')) return; }
     if (a === 'snext' || a === 'sprev') { ui.ss = 'front'; goStage(ui.at + (a === 'snext' ? 1 : -1)); return; }
-    if (a === 'sview') { e.stopPropagation(); ui.open = ui.at; ui.side = t.getAttribute('data-side') || ui.ss; ui.z = 1; ui.px = 0; ui.py = 0; render(); return; }
-    if (t.hasAttribute('data-si')) { var si = +t.getAttribute('data-si'); if (si === ui.at) { ui.open = ui.at; ui.side = ui.ss; ui.z = 1; ui.px = 0; ui.py = 0; render(); } else { ui.ss = 'front'; goStage(si); } return; }
+    if (a === 'sview') { e.stopPropagation(); ui.open = ui.at; ui.side = (t.getAttribute('data-side') || ui.ss); ui.z = 1; ui.px = 0; ui.py = 0; render(); return; }
+    if (t.hasAttribute('data-si')) { var si = +t.getAttribute('data-si'); if (si === ui.at) flip(); else { ui.ss = 'front'; goStage(si); } return; }
     if (t.hasAttribute('data-ss') && !t.hasAttribute('data-side')) { ui.ss = t.getAttribute('data-ss'); goStage(ui.at); return; }
     if (a === 'zin' || a === 'zout' || a === 'zreset') {
       setZoom(a === 'zreset' ? 1 : ui.z + (a === 'zin' ? 0.5 : -0.5));
