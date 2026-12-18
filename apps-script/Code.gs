@@ -95,7 +95,8 @@ function folder_() {
 function upload_(dataUrl, name) {
   const m = String(dataUrl).match(/^data:(image\/[\w+.-]+);base64,(.+)$/);
   if (!m) throw new Error('ไฟล์รูปไม่ถูกต้อง');
-  const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name + '.jpg');
+  const ext = m[1] === 'image/png' ? '.png' : m[1] === 'image/webp' ? '.webp' : '.jpg';
+  const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name + ext);
   const file = folder_().createFile(blob);
   // โฟลเดอร์แชร์แบบทุกคนที่มีลิงก์อยู่แล้ว ถ้าตั้งสิทธิ์รายไฟล์ไม่ได้ก็ข้ามไป
   try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { console.warn('setSharing skipped: ' + e.message); }
