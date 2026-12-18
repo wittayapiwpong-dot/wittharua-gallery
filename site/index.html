@@ -273,9 +273,8 @@ var TAB_SITE = 'ข้อมูลเว็บ';
   }
   function panel(it){
     var h = '';
-    h += '<h3 class="lk-name">' + esc(it.name) + '</h3>' + (meta(it) ? '<p class="lk-meta">' + meta(it) + '</p>' : '');
+    h += '<h3 class="lk-name">' + esc(it.name) + '</h3>';
     if (st(it) === 'ask') h += '<button type="button" class="lk-cta" data-act="ask"><span>สอบถามองค์นี้</span><span aria-hidden="true">→</span></button>';
-    else if (st(it) === 'sold') h += '<p class="lk-sold">องค์นี้มีเจ้าของแล้ว จัดแสดงไว้เพื่อชม</p>';
     h += '<button type="button" class="lk-cta ghost" data-act="sview" data-side="' + ui.ss + '"><span>ดูรายละเอียดทั้งหมด</span><span aria-hidden="true">→</span></button>';
     return h;
   }
