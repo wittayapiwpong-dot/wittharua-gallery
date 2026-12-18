@@ -237,7 +237,7 @@ var TAB_SITE = 'ข้อมูลเว็บ';
     u = (u || '').trim(); if (!u) return '';
     if (/drive\.google\.com|docs\.google\.com/.test(u)) {
       var m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
-      if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200';
+      if (m) return 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1200';
     }
     return u;
   }
@@ -585,7 +585,7 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
   var FIELDS = [['name','ชื่อพระ',1],['cat','หมวด',1],['story','ประวัติและเรื่องราว',2]];
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function img(u){ u = (u || '').trim(); if (!u) return ''; var m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/); return (m && /google\.com/.test(u)) ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; }
+  function img(u){ u = (u || '').trim(); if (!u) return ''; var m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/); return (m && /google\.com/.test(u)) ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w400' : u; }
   function api(body){
     body.password = ui.pw;
     return fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(body) }).then(function(r){ return r.json(); }).then(function(d){
@@ -713,7 +713,20 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
   function shrink(file){
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file), im = new Image();
-      im.onload = function(){ var s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.78)); };
+      im.onload = function(){
+        var s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
+        var clear = false;
+        try {
+          var d = g.getImageData(0, 0, c.width, c.height).data;
+          for (var i = 3; i < d.length; i += 40) { if (d[i] < 250) { clear = true; break; } }
+        } catch (er) { clear = /\.png$|\.webp$/i.test(file.name || '') || /png|webp/.test(file.type || ''); }
+        URL.revokeObjectURL(url);
+        if (!clear) { var c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height; var g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, c2.width, c2.height); g2.drawImage(c, 0, 0); return res(c2.toDataURL('image/jpeg', 0.78)); }
+        var w = c.toDataURL('image/webp', 0.88);
+        res(w.indexOf('data:image/webp') === 0 ? w : c.toDataURL('image/png'));
+      };
       im.onerror = function(){ URL.revokeObjectURL(url); rej(); };
       im.src = url;
     });
