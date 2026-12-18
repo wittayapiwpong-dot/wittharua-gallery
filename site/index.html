@@ -195,6 +195,10 @@ dl.spec dt{color:var(--muted)} dl.spec dd{margin:0;overflow-wrap:anywhere}
 .lk-cta.ghost{background:transparent;color:var(--fg)}
 .lk-cta.ghost:hover{background:#fff}
 .lk-sold{margin:4px 0 0;color:var(--muted);font-size:14px}
+.vsw{display:flex;justify-content:flex-end;gap:6px;margin:0 0 16px}
+.vbtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--fg2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.vbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid[hidden]{display:none}
 .sec-title{margin:0 0 20px;font-family:var(--display);font-weight:300;font-size:26px}
 </style>
 </head>
@@ -211,7 +215,8 @@ var TAB_SITE = 'ข้อมูลเว็บ';
   var app = document.getElementById('app');
   var site = { 'ชื่อแกลเลอรี': 'วิทย์ ท่าเรือ', 'หัวเรื่อง': 'สมบัติแห่งศรัทธา', 'คำนำ': '', 'ชื่อผู้สะสม': '', 'เรื่องราวผู้สะสม': '', 'LINE': '', 'โทร': '', 'Facebook': '', 'Instagram': '', 'ที่อยู่': '' };
   var items = [], state = 'loading';
-  var ui = { cat: 'ทั้งหมด', open: -1, side: 'front', q: '', at: 0, ss: 'front' };
+  var ui = { cat: 'ทั้งหมด', open: -1, side: 'front', q: '', at: 0, ss: 'front', view: 'stage' };
+  try { if (localStorage.getItem('wv') === 'grid') ui.view = 'grid'; } catch (e) {}
   var AMULET = '<svg width="60" height="75" viewBox="0 0 36 45" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M18 2 C8 2 4 14 4 25 L4 43 L32 43 L32 25 C32 14 28 2 18 2 Z"/><path d="M18 9 C13 9 10.5 16 10.5 24 L10.5 36 L25.5 36 L25.5 24 C25.5 16 23 9 18 9 Z"/></svg>';
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -373,8 +378,10 @@ var TAB_SITE = 'ข้อมูลเว็บ';
     h += '<section id="top" class="wrap hero"><p class="eyebrow">คอลเลกชันส่วนตัว</p><h1>' + esc(site['หัวเรื่อง']) + '</h1><svg width="160" height="14" viewBox="0 0 160 14" fill="none" stroke="var(--accent)" aria-hidden="true"><path d="M0 7 H62"/><path d="M98 7 H160"/><path d="M80 1 L86 7 L80 13 L74 7 Z"/><circle cx="68" cy="7" r="1.5"/><circle cx="92" cy="7" r="1.5"/></svg>' + (site['คำนำ'] ? '<p>' + esc(site['คำนำ']) + '</p>' : '') + '</section>';
     h += '<section id="collection" class="wrap">';
     if (state === 'ready' && filtered() && !ui.sopen) h += '<div class="fbar"><span>' + [ui.cat !== 'ทั้งหมด' ? 'หมวด ' + esc(ui.cat) : '', ui.q ? 'คำค้น “' + esc(ui.q) + '”' : ''].filter(Boolean).join(' · ') + ' — พบ ' + L.length + ' องค์</span><button type="button" class="btn" data-act="fclear">ล้างการค้นหา</button></div>';
-    if (state === 'ready' && L.length) h += look(L) + '<h2 class="sec-title">ทั้งหมดในคอลเลกชัน</h2>';
-    h += '<div class="grid">';
+    if (state === 'ready' && L.length) h += '<div class="vsw" role="group" aria-label="รูปแบบการแสดง"><button type="button" class="vbtn" data-act="view" data-v="stage" aria-pressed="' + (ui.view === 'stage') + '" aria-label="ดูทีละองค์" title="ดูทีละองค์"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 7v10M21 7v10"/></svg></button><button type="button" class="vbtn" data-act="view" data-v="grid" aria-pressed="' + (ui.view === 'grid') + '" aria-label="ดูทั้งหมด" title="ดูทั้งหมด"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button></div>';
+    var showGrid = !(state === 'ready' && L.length) || ui.view === 'grid';
+    if (state === 'ready' && L.length && ui.view === 'stage') h += look(L);
+    h += '<div class="grid"' + (showGrid ? '' : ' hidden') + '>';
     if (state === 'loading') h += '<p class="note">กำลังโหลดคอลเลกชัน…</p>';
     else if (state === 'error') h += '<p class="note">โหลดข้อมูลพระไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>';
     else if (!L.length) h += '<p class="note">' + (ui.q ? 'ไม่พบพระที่ตรงกับ “' + esc(ui.q) + '” ลองพิมพ์คำอื่น หรือเลือกหมวด “ทั้งหมด”' : 'ยังไม่มีพระจัดแสดง') + '</p>';
@@ -422,6 +429,7 @@ var TAB_SITE = 'ข้อมูลเว็บ';
       return;
     }
     if (a === 'stoggle') { ui.sopen = !ui.sopen; render(); if (ui.sopen) { var q0 = document.getElementById('q'); if (q0) q0.focus(); } else { var c0 = document.getElementById('collection'); if (c0 && filtered()) c0.scrollIntoView({ behavior: 'smooth' }); } return; }
+    if (a === 'view') { ui.view = t.getAttribute('data-v'); try { localStorage.setItem('wv', ui.view); } catch (e) {} render(); return; }
     if (a === 'fclear') { ui.q = ''; ui.cat = 'ทั้งหมด'; ui.at = 0; ui.ss = 'front'; render(); return; }
     if (a === 'clrq') { ui.q = ''; render(); var qi = document.getElementById('q'); if (qi) qi.focus(); return; }
     if (a === 'ask') { ui.open = -1; ui.z = 1; ui.px = 0; ui.py = 0; render(); var ct = document.getElementById('contact'); if (ct) ct.scrollIntoView({ behavior: 'smooth' }); return; }
