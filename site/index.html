@@ -112,7 +112,7 @@ footer h2{margin:0;font-family:var(--display);font-weight:500;font-size:32px}
 .st-ask{background:var(--accent);color:var(--accent-ink)}
 .st-sold{background:#F2B8A6;color:#3A2420}
 .st-corner{position:absolute;top:6px;left:6px;z-index:2;font-size:11px}
-.plate.is-sold img{filter:grayscale(.55) brightness(.85) drop-shadow(0 16px 28px rgba(0,0,0,.4))}
+.plate.is-sold img{filter:drop-shadow(0 16px 28px rgba(0,0,0,.4))}
 .vhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .askbtn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 .soldnote{margin:0;color:var(--muted);font-size:15px}
@@ -159,7 +159,7 @@ dl.spec dt{color:var(--muted)} dl.spec dd{margin:0;overflow-wrap:anywhere}
 .s-item.hasimg::after{content:'วิทย์ ท่าเรือ';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;font-family:'Kanit',var(--body);font-weight:300;letter-spacing:.06em;color:rgba(255,255,255,.4);text-shadow:0 1px 3px rgba(0,0,0,.35);font-size:clamp(14px,1.8vw,22px)}
 .s-item .st{position:absolute;top:4%;left:4%;font-size:11px;z-index:1;transition:opacity .3s}
 .s-item:not(.is-c) .st{opacity:0}
-.s-item.is-sold img{filter:grayscale(.5) brightness(.9) drop-shadow(0 18px 22px rgba(0,0,0,.22))}
+.s-item.is-sold img{filter:drop-shadow(0 18px 22px rgba(0,0,0,.22))}
 .s-pin{position:absolute;right:6%;bottom:8%;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;z-index:1}
 .s-item:not(.is-c) .s-pin{display:none}
 .s-foot{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}
