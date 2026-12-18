@@ -524,11 +524,12 @@ var TAB_SITE = 'ข้อมูลเว็บ';
 @media (max-width:480px){#admin .acard{padding:24px 18px}}
 #admin h1,#admin h2{margin:0;font-family:var(--display);font-weight:500;line-height:1.35}
 #admin h1{font-size:30px} #admin h2{font-size:26px}
-#admin .fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+#admin .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 #admin .fld.full{grid-column:1/-1}
-#admin .fld label{font-size:14px;color:var(--fg2);font-weight:500}
-#admin .fld input,#admin .fld textarea,#admin .fld select{width:100%;min-height:44px;padding:10px 12px;border-radius:6px;border:1px solid var(--line2);background:var(--deep);color:var(--fg);font:inherit}
-#admin .fld textarea{min-height:120px;resize:vertical}
+#admin .fld label{font-size:13px;color:var(--fg2);font-weight:500}
+#admin .fld input,#admin .fld textarea,#admin .fld select{width:100%;min-height:36px;padding:6px 10px;border-radius:6px;font-size:14px!important;border:1px solid var(--line2);background:var(--deep);color:var(--fg);font:inherit}
+#admin .fld textarea{min-height:76px;resize:vertical}
+@media (max-width:640px){#admin .fld input,#admin .fld textarea,#admin .fld select{font-size:16px!important}}
 #admin .hint{font-size:13px;color:var(--muted)}
 #admin .msg{margin:0;font-size:15px;color:var(--accent)} #admin .msg.err{color:var(--danger)}
 #admin main.panel{padding-block:40px 80px;display:flex;flex-direction:column;gap:28px}
@@ -542,10 +543,25 @@ var TAB_SITE = 'ข้อมูลเว็บ';
 #admin .tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:4px;background:var(--deep);color:var(--danger);font-size:12px;vertical-align:middle}
 #admin .acts{display:flex;gap:8px;flex-wrap:wrap}
 #admin .confirm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--danger);font-size:14px}
-#admin form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;background:var(--surface);border:1px solid var(--line);padding:28px}
+#admin form.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px;background:var(--surface);border:1px solid var(--line);padding:20px}
+@media (max-width:900px){#admin form.f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){#admin form.f{grid-template-columns:minmax(0,1fr);padding:20px 16px}}
 #admin .photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-#admin .photo .thumb{width:84px;height:105px}
+#admin .photo .thumb{width:64px;height:80px}
+#admin .bk{display:flex;flex-direction:column;gap:10px}
+#admin .brow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);padding:12px}
+#admin .brow.ok{opacity:.55}
+#admin .brow.bad{border-color:var(--danger)}
+#admin .bpics{display:flex;gap:6px}
+#admin .bpic{position:relative;width:56px;height:70px;background:var(--plate);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:11px;text-align:center;cursor:pointer;border:1px dashed var(--line2)}
+#admin .bpic img{width:100%;height:100%;object-fit:cover}
+#admin .bpic input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#admin .bfl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+@media (max-width:640px){#admin .brow{grid-template-columns:minmax(0,1fr) auto}#admin .bpics{grid-column:1/-1}#admin .bfl{grid-template-columns:minmax(0,1fr)}}
+#admin .brow textarea{min-height:56px}
+#admin .bnote{font-size:12px;color:var(--muted)} #admin .brow.bad .bnote{color:var(--danger)}
+#admin .bdrop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:72px;border:1px dashed var(--line2);background:var(--surface);color:var(--fg2);cursor:pointer;position:relative;font-size:14px;text-align:center;padding:12px}
+#admin .bdrop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #admin .empty{color:var(--muted);padding-block:24px}
 #admin .seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 #admin .seg-b{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--fg2);cursor:pointer;font:inherit;font-size:14px}
@@ -566,7 +582,7 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
   var ui = { pw: null, items: [], loading: false, msg: '', err: false, edit: null, draft: null, del: null, saving: false, changed: false };
   try { ui.pw = sessionStorage.getItem('witt_pw'); } catch (e) {}
   var AM = '<svg width="36" height="45" viewBox="0 0 36 45" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M18 2 C8 2 4 14 4 25 L4 43 L32 43 L32 25 C32 14 28 2 18 2 Z"/><path d="M18 9 C13 9 10.5 16 10.5 24 L10.5 36 L25.5 36 L25.5 24 C25.5 16 23 9 18 9 Z"/></svg>';
-  var FIELDS = [['name','ชื่อพระ',1],['cat','หมวด',0],['era','ยุค / ปีที่สร้าง',0],['material','เนื้อพระ',0],['size','ขนาด',0],['source','ที่มา',1],['story','ประวัติและเรื่องราว',2]];
+  var FIELDS = [['name','ชื่อพระ',1],['cat','หมวด',1],['story','ประวัติและเรื่องราว',2]];
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function img(u){ u = (u || '').trim(); if (!u) return ''; var m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/); return (m && /google\.com/.test(u)) ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; }
@@ -599,7 +615,7 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
       + '<button type="submit" class="btn primary"' + (ui.loading ? ' disabled' : '') + '>' + (ui.loading ? 'กำลังตรวจสอบ…' : 'เข้าสู่ระบบ') + '</button></form></div>';
   }
   function listView(){
-    var h = '<div class="row"><div><p class="eyebrow">จัดการคอลเลกชัน</p><h2>พระเครื่องทั้งหมด</h2></div><div class="acts"><button type="button" class="btn" data-act="reload">โหลดใหม่</button><button type="button" class="btn primary" data-act="new">+ เพิ่มพระองค์ใหม่</button></div></div>';
+    var h = '<div class="row"><div><p class="eyebrow">จัดการคอลเลกชัน</p><h2>พระเครื่องทั้งหมด</h2></div><div class="acts"><button type="button" class="btn" data-act="reload">โหลดใหม่</button><button type="button" class="btn" data-act="bulk">+ เพิ่มหลายองค์</button><button type="button" class="btn primary" data-act="new">+ เพิ่มพระองค์ใหม่</button></div></div>';
     if (ui.msg) h += '<p class="msg' + (ui.err ? ' err' : '') + '" role="status">' + esc(ui.msg) + '</p>';
     if (ui.loading) return h + '<p class="empty">กำลังโหลดรายการ…</p>';
     if (!ui.items.length) return h + '<p class="empty">ยังไม่มีพระในชีต กด “เพิ่มพระองค์ใหม่” เพื่อเริ่ม</p>';
@@ -645,9 +661,53 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     h += '<div class="row fld full"><button type="button" class="btn" data-act="cancel">ยกเลิก</button><button type="submit" class="btn primary"' + (ui.saving ? ' disabled' : '') + '>' + (ui.saving ? 'กำลังบันทึก…' : 'บันทึก') + '</button></div></form>';
     return h;
   }
+  function bulkView(){
+    var B = ui.bulk, cats = []; ui.items.forEach(function(i){ if (i.cat && cats.indexOf(i.cat) < 0) cats.push(i.cat); });
+    var left = B.filter(function(r){ return !r.done; }).length;
+    var h = '<div class="row"><div><p class="eyebrow">เพิ่มข้อมูล</p><h2>เพิ่มหลายองค์</h2></div></div>';
+    if (ui.msg) h += '<p class="msg' + (ui.err ? ' err' : '') + '" role="status">' + esc(ui.msg) + '</p>';
+    h += '<div class="bk">';
+    h += '<label class="bdrop"><input type="file" accept="image/*" multiple data-bmany="1"' + (ui.saving ? ' disabled' : '') + '><span><b>เลือกรูปด้านหน้าหลายรูปพร้อมกัน</b><br><span class="bnote">1 รูป = 1 องค์ · ใส่รูปด้านหลังทีหลังได้ในแต่ละแถว</span></span></label>';
+    B.forEach(function(r, i){
+      var dis = ui.saving || r.done ? ' disabled' : '';
+      var pic = function(side, label){ var src = r[side + 'Data']; return '<label class="bpic" title="' + label + '">' + (src ? '<img src="' + src + '" alt="">' : label) + (r.done ? '' : '<input type="file" accept="image/*" data-bpic="' + i + '|' + side + '" aria-label="' + label + ' แถว ' + (i + 1) + '"' + dis + '>') + '</label>'; };
+      h += '<div class="brow' + (r.done ? ' ok' : r.err ? ' bad' : '') + '"><div class="bpics">' + pic('front', 'รูปหน้า') + pic('back', 'รูปหลัง') + '</div><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><div class="bfl">'
+        + '<div class="fld"><input data-b="' + i + '|name" placeholder="ชื่อพระ" value="' + esc(r.name) + '" aria-label="ชื่อพระ แถว ' + (i + 1) + '"' + dis + '></div>'
+        + '<div class="fld"><input data-b="' + i + '|cat" list="cats" placeholder="หมวด" value="' + esc(r.cat) + '" aria-label="หมวด แถว ' + (i + 1) + '"' + dis + '></div>'
+        + '<div class="fld"><select data-b="' + i + '|status" aria-label="สถานะ แถว ' + (i + 1) + '"' + dis + '>' + ['โชว์', 'สอบถาม', 'ขายแล้ว'].map(function(o){ return '<option' + (o === r.status ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>'
+        + '</div><div class="fld"><textarea data-b="' + i + '|story" placeholder="ประวัติและเรื่องราว" rows="2" aria-label="ประวัติและเรื่องราว แถว ' + (i + 1) + '"' + dis + '>' + esc(r.story) + '</textarea></div>' + (r.done ? '<span class="bnote">บันทึกแล้ว</span>' : r.err ? '<span class="bnote">' + esc(r.err) + '</span>' : '') + '</div>'
+        + (r.done ? '<span></span>' : '<button type="button" class="btn" data-brm="' + i + '" aria-label="เอาแถว ' + (i + 1) + ' ออก"' + dis + '>✕</button>') + '</div>';
+    });
+    h += '<datalist id="cats">' + cats.map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>';
+    h += '<div class="row"><button type="button" class="btn" data-act="badd"' + (ui.saving ? ' disabled' : '') + '>+ เพิ่มแถวเปล่า</button><div class="acts"><button type="button" class="btn" data-act="cancel"' + (ui.saving ? ' disabled' : '') + '>' + (left ? 'ยกเลิก' : 'เสร็จ') + '</button>' + (left ? '<button type="button" class="btn primary" data-act="bsave"' + (ui.saving ? ' disabled' : '') + '>' + (ui.saving ? 'กำลังบันทึก ' + ui.bprog + '…' : 'บันทึกทั้งหมด (' + left + ' องค์)') + '</button>' : '') + '</div></div>';
+    h += '<p class="hint">ระบบย่อรูปและเก็บไว้ในโฟลเดอร์ Google Drive ของคุณให้อัตโนมัติ</p></div>';
+    return h;
+  }
+  function brow(){ return { name: '', cat: '', status: 'โชว์', show: 'แสดง', era: '', material: '', size: '', source: '', story: '', front: '', back: '', extra: '' }; }
+  function keepBulk(){ if (!ui.bulk) return; app.querySelectorAll('[data-b]').forEach(function(el){ var p = el.getAttribute('data-b').split('|'), r = ui.bulk[+p[0]]; if (r && !r.done) r[p[1]] = el.value; }); }
+  function bulkSave(){
+    keepBulk();
+    var todo = ui.bulk.filter(function(r){ return !r.done; });
+    var bad = todo.filter(function(r){ return !String(r.name || '').trim(); });
+    todo.forEach(function(r){ r.err = String(r.name || '').trim() ? '' : 'ใส่ชื่อพระก่อน'; });
+    if (bad.length) { ui.msg = 'ยังไม่มีชื่อพระ ' + bad.length + ' แถว'; ui.err = true; render(); return; }
+    ui.saving = true; ui.msg = ''; var n = 0, fails = 0;
+    (function next(){
+      var r = ui.bulk.filter(function(x){ return !x.done && !x.tried; })[0];
+      if (!r) {
+        ui.saving = false; ui.bulk.forEach(function(x){ delete x.tried; });
+        ui.err = fails > 0; ui.msg = fails ? 'บันทึกได้ ' + n + ' องค์ ไม่สำเร็จ ' + fails + ' องค์ กดบันทึกอีกครั้งเพื่อลองใหม่' : 'เพิ่มพระแล้ว ' + n + ' องค์';
+        if (!fails) { ui.edit = null; ui.bulk = null; load(); } else render();
+        return;
+      }
+      r.tried = true; ui.bprog = (n + fails + 1) + '/' + todo.length; render();
+      var item = Object.assign({}, r); delete item.err; delete item.tried; delete item.done;
+      api({ action: 'add', item: item }).then(function(){ r.done = true; r.err = ''; n++; ui.changed = true; next(); }).catch(function(er){ if (er && er.handled) { ui.saving = false; return; } fails++; r.err = (er && er.message && !/Failed to fetch|Load failed|NetworkError/i.test(er.message)) ? er.message : 'ส่งไม่สำเร็จ'; next(); });
+    })();
+  }
   function render(){
     if (app.hidden) return;
-    app.innerHTML = header() + (!ui.pw ? loginView() : '<main class="wrap panel">' + (ui.edit ? formView() : listView()) + '</main>');
+    app.innerHTML = header() + (!ui.pw ? loginView() : '<main class="wrap panel">' + (ui.edit === 'bulk' ? bulkView() : ui.edit ? formView() : listView()) + '</main>');
   }
   function keep(){ if (!ui.draft) return; FIELDS.concat([['show'], ['status']]).forEach(function(f){ var el = document.getElementById('f-' + f[0]); if (el) ui.draft[f[0]] = el.value; }); }
   function shrink(file){
@@ -674,14 +734,28 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     }
   });
   app.addEventListener('change', function(e){
+    var bm = e.target.getAttribute && e.target.getAttribute('data-bmany'), bp = e.target.getAttribute && e.target.getAttribute('data-bpic');
+    if ((bm || bp) && e.target.files && e.target.files.length) {
+      keepBulk();
+      var files = Array.prototype.slice.call(e.target.files);
+      if (bp) { var q = bp.split('|'); shrink(files[0]).then(function(u){ ui.bulk[+q[0]][q[1] + 'Data'] = u; ui.msg = ''; render(); }).catch(function(){ ui.msg = 'เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'; ui.err = true; render(); }); return; }
+      ui.bulk = ui.bulk.filter(function(r){ return r.done || r.name || r.frontData || r.backData; });
+      var rows = files.map(function(){ var r = brow(); ui.bulk.push(r); return r; }), bad = 0; render();
+      files.reduce(function(p, f, k){ return p.then(function(){ return shrink(f).then(function(u){ rows[k].frontData = u; }, function(){ bad++; }); }).then(function(){ keepBulk(); render(); }); }, Promise.resolve()).then(function(){ if (bad) { ui.msg = 'เปิดไม่ได้ ' + bad + ' รูป ลองใช้ไฟล์ JPG หรือ PNG'; ui.err = true; render(); } });
+      return;
+    }
     var side = e.target.getAttribute && e.target.getAttribute('data-photo');
     if (!side || !e.target.files || !e.target.files[0]) return;
     keep();
     shrink(e.target.files[0]).then(function(u){ ui.draft[side + 'Data'] = u; ui.msg = ''; render(); }).catch(function(){ ui.msg = 'เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'; ui.err = true; render(); });
   });
   app.addEventListener('click', function(e){
-    var t = e.target.closest('[data-act],[data-edit],[data-del],[data-delyes],[data-rm],[data-st]'); if (!t) return;
+    var t = e.target.closest('[data-act],[data-edit],[data-del],[data-delyes],[data-rm],[data-st],[data-brm]'); if (!t) return;
     var a = t.getAttribute('data-act');
+    if (a === 'bulk') { ui.edit = 'bulk'; ui.msg = ''; ui.bulk = [brow()]; render(); return; }
+    if (a === 'badd') { keepBulk(); ui.bulk.push(brow()); render(); return; }
+    if (a === 'bsave') { if (!ui.saving) bulkSave(); return; }
+    if (t.hasAttribute('data-brm')) { keepBulk(); ui.bulk.splice(+t.getAttribute('data-brm'), 1); if (!ui.bulk.length) ui.bulk.push(brow()); render(); return; }
     if (t.hasAttribute('data-st')) {
       var sp = t.getAttribute('data-st').split('|'), si = +sp[0], it0 = ui.items[si];
       if (!it0 || stv(it0.status) === sp[1] || ui.stBusy != null) return;
@@ -695,7 +769,7 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     if (a === 'logout') return logout();
     if (a === 'reload') { ui.msg = ''; return load(); }
     if (a === 'new') { ui.edit = 'new'; ui.msg = ''; ui.draft = { name: '', cat: '', era: '', material: '', size: '', source: '', story: '', front: '', back: '', extra: '', show: 'แสดง', status: 'โชว์' }; }
-    else if (a === 'cancel') { ui.edit = null; ui.draft = null; ui.msg = ''; }
+    else if (a === 'cancel') { var wasBulk = ui.edit === 'bulk' && ui.bulk && ui.bulk.some(function(r){ return r.done; }); ui.edit = null; ui.draft = null; ui.bulk = null; ui.msg = ''; if (wasBulk) { load(); return; } }
     else if (t.hasAttribute('data-edit')) { var it = ui.items[+t.getAttribute('data-edit')]; ui.edit = it.row; ui.msg = ''; ui.draft = JSON.parse(JSON.stringify(it)); ui.draft.origName = it.name; }
     else if (t.hasAttribute('data-rm')) { keep(); var s = t.getAttribute('data-rm'); ui.draft[s] = ''; delete ui.draft[s + 'Data']; }
     else if (t.hasAttribute('data-del')) { ui.del = +t.getAttribute('data-del'); }
