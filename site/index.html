@@ -282,7 +282,7 @@ var TAB_SITE = 'ข้อมูลเว็บ';
   }
   function look(L){
     if (ui.at >= L.length) ui.at = 0;
-    var h = '<div class="look"><div style="min-width:0"><h2>ส่องพระทีละองค์.</h2><p class="sub">ปัดซ้าย–ขวา หรือแตะองค์ข้าง ๆ เพื่อเลื่อน · แตะองค์กลางเพื่อพลิกดูด้านหลัง</p><div class="stage" id="stage">';
+    var h = '<div class="look"><div style="min-width:0"><div class="stage" id="stage" aria-label="ปัดซ้าย–ขวาเพื่อเลื่อน แตะองค์กลางเพื่อพลิกดูด้านหลัง">';
     L.forEach(function(it, i){ h += stageItem(it, i); });
     h += '</div><div class="s-foot"><button type="button" class="s-nav" data-act="sprev" aria-label="องค์ก่อนหน้า"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5 L8 12 L15 19"/></svg></button><button type="button" class="s-nav" data-act="snext" aria-label="องค์ถัดไป"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5 L16 12 L9 19"/></svg></button><button type="button" class="s-zoom" data-act="sview" aria-label="ซูมดูรูปใหญ่"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16.5 16.5L21 21"/></svg></button></div></div>';
     return h + '<aside class="lk" id="lk" aria-live="polite">' + panel(L[ui.at]) + '</aside></div>';
