@@ -558,6 +558,7 @@ var TAB_SITE = 'ข้อมูลเว็บ';
 #admin .bpic input{position:absolute;inset:0;opacity:0;cursor:pointer}
 #admin .bfl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 @media (max-width:640px){#admin .brow{grid-template-columns:minmax(0,1fr) auto}#admin .bpics{grid-column:1/-1}#admin .bfl{grid-template-columns:minmax(0,1fr)}}
+#admin .brow textarea{min-height:56px}
 #admin .bnote{font-size:12px;color:var(--muted)} #admin .brow.bad .bnote{color:var(--danger)}
 #admin .bdrop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:72px;border:1px dashed var(--line2);background:var(--surface);color:var(--fg2);cursor:pointer;position:relative;font-size:14px;text-align:center;padding:12px}
 #admin .bdrop input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -674,12 +675,12 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
         + '<div class="fld"><input data-b="' + i + '|name" placeholder="ชื่อพระ" value="' + esc(r.name) + '" aria-label="ชื่อพระ แถว ' + (i + 1) + '"' + dis + '></div>'
         + '<div class="fld"><input data-b="' + i + '|cat" list="cats" placeholder="หมวด" value="' + esc(r.cat) + '" aria-label="หมวด แถว ' + (i + 1) + '"' + dis + '></div>'
         + '<div class="fld"><select data-b="' + i + '|status" aria-label="สถานะ แถว ' + (i + 1) + '"' + dis + '>' + ['โชว์', 'สอบถาม', 'ขายแล้ว'].map(function(o){ return '<option' + (o === r.status ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>'
-        + '</div>' + (r.done ? '<span class="bnote">บันทึกแล้ว</span>' : r.err ? '<span class="bnote">' + esc(r.err) + '</span>' : '') + '</div>'
+        + '</div><div class="fld"><textarea data-b="' + i + '|story" placeholder="ประวัติและเรื่องราว" rows="2" aria-label="ประวัติและเรื่องราว แถว ' + (i + 1) + '"' + dis + '>' + esc(r.story) + '</textarea></div>' + (r.done ? '<span class="bnote">บันทึกแล้ว</span>' : r.err ? '<span class="bnote">' + esc(r.err) + '</span>' : '') + '</div>'
         + (r.done ? '<span></span>' : '<button type="button" class="btn" data-brm="' + i + '" aria-label="เอาแถว ' + (i + 1) + ' ออก"' + dis + '>✕</button>') + '</div>';
     });
     h += '<datalist id="cats">' + cats.map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>';
     h += '<div class="row"><button type="button" class="btn" data-act="badd"' + (ui.saving ? ' disabled' : '') + '>+ เพิ่มแถวเปล่า</button><div class="acts"><button type="button" class="btn" data-act="cancel"' + (ui.saving ? ' disabled' : '') + '>' + (left ? 'ยกเลิก' : 'เสร็จ') + '</button>' + (left ? '<button type="button" class="btn primary" data-act="bsave"' + (ui.saving ? ' disabled' : '') + '>' + (ui.saving ? 'กำลังบันทึก ' + ui.bprog + '…' : 'บันทึกทั้งหมด (' + left + ' องค์)') + '</button>' : '') + '</div></div>';
-    h += '<p class="hint">ระบบย่อรูปและเก็บไว้ในโฟลเดอร์ Google Drive ของคุณให้อัตโนมัติ · รายละเอียดอื่นเช่นประวัติ เพิ่มทีหลังได้ด้วยปุ่ม “แก้ไข”</p></div>';
+    h += '<p class="hint">ระบบย่อรูปและเก็บไว้ในโฟลเดอร์ Google Drive ของคุณให้อัตโนมัติ</p></div>';
     return h;
   }
   function brow(){ return { name: '', cat: '', status: 'โชว์', show: 'แสดง', era: '', material: '', size: '', source: '', story: '', front: '', back: '', extra: '' }; }
