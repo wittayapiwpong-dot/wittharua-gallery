@@ -69,10 +69,23 @@ nav.main a:hover{color:var(--fg)}
 .label .name{font-family:var(--display);font-weight:500;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
 .label .meta{color:var(--muted);font-size:12px}
 .note{grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 16px;border:1px dashed var(--line2)}
-.aboutpg{display:flex;flex-direction:column;gap:18px;padding-block:48px 96px;max-width:860px}
+.aboutpg{display:flex;flex-direction:column;gap:18px;padding-block:40px 96px}
+.ab-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+@media (max-width:820px){.ab-grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+.ab-photo{margin:0;aspect-ratio:4/5;overflow:hidden;background:var(--plate)}
+.ab-photo img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:820px){.ab-photo{aspect-ratio:1/1}}
+.ab-text{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ab-tag{margin:-4px 0 0;color:var(--accent);font-size:18px;font-weight:500}
+.story-lg p{margin:0 0 14px}
+.story-lg h3{margin:22px 0 10px;font-family:var(--display);font-weight:400;font-size:21px;color:var(--fg)}
+.story-lg ul{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.story-lg li{padding-left:18px;position:relative}
+.story-lg li::before{content:'';position:absolute;left:0;top:.8em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.story-lg li b{color:var(--fg);font-weight:600}
 .aboutpg .back{color:var(--fg2);text-decoration:none;font-size:15px;align-self:flex-start;padding:10px 0}
 .aboutpg h1{margin:0;font-family:var(--display);font-weight:300;font-size:clamp(36px,5vw,60px);line-height:1.25}
-.story-lg{margin:0;color:var(--fg2);font-size:18px;line-height:1.9;white-space:pre-line;max-width:44rem}
+.story-lg{color:var(--fg2);font-size:17px;line-height:1.85;max-width:44rem}
 .facts{margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
 .facts div{background:var(--surface);padding:18px 20px}
 .facts dt{color:var(--muted);font-size:13px;letter-spacing:.06em}
@@ -307,14 +320,36 @@ var TAB_SITE = 'ข้อมูลเว็บ';
     cats().forEach(function(c){ h += '<button type="button" class="pill" data-cat="' + esc(c) + '" aria-pressed="' + (ui.cat === c) + '">' + esc(c) + '</button>'; });
     return h + '</div><div class="srow"><span class="count">' + (filtered() ? 'พบ ' : 'จัดแสดง ') + L.length + ' องค์</span><button type="button" class="btn" data-act="stoggle">เสร็จ</button></div></div></div>';
   }
+  var ABOUT = {
+    name: 'วิทย์ ท่าเรือ (วิทยา ผิวผ่อง)',
+    tag: 'แหล่งรวบรวมและให้คำปรึกษาด้านพระเครื่องและวัตถุมงคล',
+    photo: 'img/witt.jpg',
+    story: 'เราเริ่มต้นจากความศรัทธาและความหลงใหลในศิลปะ พุทธศิลป์ และประวัติศาสตร์ของพระเครื่องไทย โดยตั้งใจสร้างพื้นที่ที่ผู้สนใจสามารถเข้ามาศึกษาข้อมูล เปรียบเทียบ และติดต่อสอบถามได้อย่างตรงไปตรงมา\n\nสิ่งที่เราให้ความสำคัญ\n* ความโปร่งใสและตรวจสอบได้: ให้ข้อมูลตามจริง แจ้งรายละเอียดรุ่น พิมพ์ และสภาพองค์พระให้ชัดเจนก่อนตัดสินใจ\n* การดูแลและเก็บรักษา: คัดสรรและดูแลวัตถุมงคลอย่างระมัดระวัง ทั้งในขั้นตอนการตรวจสอบและการจัดส่ง\n* การให้คำแนะนำที่เป็นกันเอง: ตอบคำถามและให้ข้อมูลพื้นฐานสำหรับทั้งผู้สะสมรุ่นใหม่และผู้ที่สนใจระยะยาว\n\nหากต้องการสอบถามข้อมูลเพิ่มเติมหรือนัดหมายพูดคุย สามารถติดต่อผ่านช่องทางที่ระบุไว้บนเว็บไซต์ได้โดยตรง'
+  };
+  /* ข้อความยาว: บรรทัดที่ขึ้นต้นด้วย * หรือ • เป็นข้อ ๆ, บรรทัดก่อนกลุ่มข้อเป็นหัวข้อย่อย, "หัวข้อ: รายละเอียด" ทำตัวหนาให้หัวข้อ */
+  function richText(t){
+    var lines = String(t || '').split(/\r?\n/), out = '', para = [], list = [];
+    function flushP(){ if (para.length) { out += '<p>' + para.map(esc).join('<br>') + '</p>'; para = []; } }
+    function flushL(){ if (list.length) { out += '<ul>' + list.map(function(x){ var m = x.match(/^([^:：]{2,40})[:：]\s*(.*)$/); return '<li>' + (m ? '<b>' + esc(m[1]) + '</b> ' + esc(m[2]) : esc(x)) + '</li>'; }).join('') + '</ul>'; list = []; } }
+    lines.forEach(function(l, n){
+      var s = l.trim(), b = s.match(/^[*•\-]\s+(.*)$/);
+      if (b) { if (!list.length && para.length === 1 && para[0].length < 60) { out += '<h3>' + esc(para[0]) + '</h3>'; para = []; } else flushP(); list.push(b[1]); return; }
+      flushL();
+      if (!s) { flushP(); return; }
+      para.push(s);
+    });
+    flushP(); flushL();
+    return out;
+  }
   function aboutPage(){
-    var name = site['ชื่อผู้สะสม'] || site['ชื่อแกลเลอรี'] || 'วิทย์ ท่าเรือ';
-    var story = site['เรื่องราวผู้สะสม'] || site['คำนำ'] || (esc(site['ชื่อแกลเลอรี'] || 'วิทย์ ท่าเรือ') + ' คือคอลเลกชันพระเครื่องส่วนตัวที่รวบรวมไว้ด้วยความศรัทธา และเปิดให้ชมผ่านหน้าเว็บนี้ สนใจพูดคุยหรือสอบถามพระองค์ใด ติดต่อได้ตามช่องทางด้านล่าง');
+    var name = site['ชื่อผู้สะสม'] || ABOUT.name, tag = site['คำโปรยผู้สะสม'] || (site['ชื่อผู้สะสม'] ? '' : ABOUT.tag);
+    var story = site['เรื่องราวผู้สะสม'] || ABOUT.story, photo = site['รูปผู้สะสม'] ? img(site['รูปผู้สะสม']) : ABOUT.photo;
     var cs = cats().slice(1), sold = items.filter(function(i){ return st(i) === 'sold'; }).length;
-    var h = '<section id="about" class="wrap aboutpg"><a href="#top" class="back">← กลับหน้าคอลเลกชัน</a><p class="eyebrow">เกี่ยวกับ</p><h1>' + esc(name) + '</h1>';
-    h += '<p class="story-lg">' + (site['เรื่องราวผู้สะสม'] || site['คำนำ'] ? esc(story) : story) + '</p>';
+    var h = '<section id="about" class="wrap aboutpg"><a href="#top" class="back">← กลับหน้าคอลเลกชัน</a><div class="ab-grid">';
+    if (photo) h += '<figure class="ab-photo"><img src="' + esc(photo) + '" alt="' + esc(name) + '"></figure>';
+    h += '<div class="ab-text"><p class="eyebrow">เกี่ยวกับ</p><h1>' + esc(name) + '</h1>' + (tag ? '<p class="ab-tag">' + esc(tag) + '</p>' : '') + '<div class="story-lg">' + richText(story) + '</div>';
     if (state === 'ready' && items.length) h += '<dl class="facts"><div><dt>พระในคอลเลกชัน</dt><dd>' + items.length + ' องค์</dd></div>' + (cs.length ? '<div><dt>หมวด</dt><dd>' + cs.map(esc).join(' · ') + '</dd></div>' : '') + (sold ? '<div><dt>มีเจ้าของแล้ว</dt><dd>' + sold + ' องค์</dd></div>' : '') + '</dl>';
-    return h + '<a href="#top" class="lk-cta" style="max-width:340px;text-decoration:none"><span>ดูคอลเลกชัน</span><span aria-hidden="true">→</span></a></section>';
+    return h + '<a href="#top" class="lk-cta" style="max-width:340px;text-decoration:none"><span>ดูคอลเลกชัน</span><span aria-hidden="true">→</span></a></div></div></section>';
   }
   function render(){
     var L = list(), h = '';
