@@ -97,9 +97,11 @@ section.about p{margin:0;color:var(--fg2);white-space:pre-line}
 .about-text{display:flex;flex-direction:column;gap:16px;min-width:0}
 .about-mark{aspect-ratio:1/1;max-width:100%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--accent)}
 footer{background:var(--deep)}
-footer .wrap{padding-block:80px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+footer .wrap{padding-block:56px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
 footer h2{margin:0;font-family:var(--display);font-weight:500;font-size:32px}
-.contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 32px;color:var(--fg2)}
+.contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.cicon{width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;color:var(--fg);text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.cicon:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 .copy{margin-top:40px;padding-top:20px;border-top:1px solid var(--surface);width:100%;color:var(--muted);font-size:14px}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(236,234,229,.97);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
 .dialog{max-width:1080px;margin:16px auto;background:var(--surface);border:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
@@ -341,6 +343,18 @@ var TAB_SITE = 'ข้อมูลเว็บ';
     flushP(); flushL();
     return out;
   }
+  var ICONS = {
+    'โทร': '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.1A1.5 1.5 0 0 1 5 3.5z"/></svg>',
+    'Facebook': '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.6-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21z"/></svg>',
+    'LINE': '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 4C7 4 3 7.2 3 11.2c0 3.6 3.2 6.6 7.5 7.1l-.4 2.2c-.1.4.3.7.7.5 2.9-1.6 6.6-4.2 8.2-6.6.7-1 1-2.1 1-3.2C21 7.2 17 4 12 4z"/></svg>'
+  };
+  function contactIcon(x){
+    var k = x[0], v = x[1], href = '';
+    if (k === 'โทร') href = 'tel:' + v.replace(/[^\d+]/g, '');
+    else if (k === 'Facebook') href = /^https?:/.test(v) ? v : 'https://www.facebook.com/search/top?q=' + encodeURIComponent(v);
+    else if (k === 'LINE') href = /^https?:/.test(v) ? v : 'https://line.me/R/ti/p/' + encodeURIComponent(v.charAt(0) === '@' ? v : '~' + v);
+    return '<a class="cicon" href="' + esc(href) + '"' + (k === 'โทร' ? '' : ' target="_blank" rel="noopener"') + ' aria-label="' + esc(k + ' ' + v) + '" title="' + esc(k + ': ' + v) + '">' + (ICONS[k] || esc(k)) + '</a>';
+  }
   function aboutPage(){
     var name = site['ชื่อผู้สะสม'] || ABOUT.name, tag = site['คำโปรยผู้สะสม'] || (site['ชื่อผู้สะสม'] ? '' : ABOUT.tag);
     var story = site['เรื่องราวผู้สะสม'] || ABOUT.story, photo = site['รูปผู้สะสม'] ? img(site['รูปผู้สะสม']) : ABOUT.photo;
@@ -348,8 +362,8 @@ var TAB_SITE = 'ข้อมูลเว็บ';
     var h = '<section id="about" class="wrap aboutpg"><a href="#top" class="back">← กลับหน้าคอลเลกชัน</a><div class="ab-grid">';
     if (photo) h += '<figure class="ab-photo"><img src="' + esc(photo) + '" alt="' + esc(name) + '"></figure>';
     h += '<div class="ab-text"><p class="eyebrow">เกี่ยวกับ</p><h1>' + esc(name) + '</h1>' + (tag ? '<p class="ab-tag">' + esc(tag) + '</p>' : '') + '<div class="story-lg">' + richText(story) + '</div>';
-    if (state === 'ready' && items.length) h += '<dl class="facts"><div><dt>พระในคอลเลกชัน</dt><dd>' + items.length + ' องค์</dd></div>' + (cs.length ? '<div><dt>หมวด</dt><dd>' + cs.map(esc).join(' · ') + '</dd></div>' : '') + (sold ? '<div><dt>มีเจ้าของแล้ว</dt><dd>' + sold + ' องค์</dd></div>' : '') + '</dl>';
-    return h + '<a href="#top" class="lk-cta" style="max-width:340px;text-decoration:none"><span>ดูคอลเลกชัน</span><span aria-hidden="true">→</span></a></div></div></section>';
+    if (false) h += '<dl class="facts"><div><dt>พระในคอลเลกชัน</dt><dd>' + items.length + ' องค์</dd></div>' + (cs.length ? '<div><dt>หมวด</dt><dd>' + cs.map(esc).join(' · ') + '</dd></div>' : '') + (sold ? '<div><dt>มีเจ้าของแล้ว</dt><dd>' + sold + ' องค์</dd></div>' : '') + '</dl>';
+    return h + '</div></div></section>';
   }
   function render(){
     var L = list(), h = '';
@@ -371,7 +385,7 @@ var TAB_SITE = 'ข้อมูลเว็บ';
     h += '</div></section>';
     }
     var c = [['LINE', site['LINE']], ['โทร', site['โทร']], ['Facebook', site['Facebook']]].filter(function(x){ return x[1]; });
-    h += '<footer id="contact"><div class="wrap"><h2>ติดต่อ</h2><p style="margin:0;color:var(--muted)">สนใจพูดคุยเรื่องพระเครื่อง หรือนัดชมองค์จริง ติดต่อได้ที่</p>' + (site['ที่อยู่'] ? '<p style="margin:0;color:var(--fg2);white-space:pre-line;max-width:40rem">ที่อยู่: ' + esc(site['ที่อยู่']) + '</p>' : '') + '<div class="contacts">' + c.map(function(x){ return '<span>' + x[0] + ': ' + esc(x[1]) + '</span>'; }).join('') + '</div><div class="copy">© ' + new Date().getFullYear() + ' ' + esc(site['ชื่อแกลเลอรี']) + ' · <a href="#admin" style="color:var(--muted)">สำหรับผู้ดูแล</a></div></div></footer>';
+    h += '<footer id="contact"><div class="wrap"><div class="contacts" aria-label="ช่องทางติดต่อ">' + c.map(contactIcon).join('') + '</div>' + (site['ที่อยู่'] ? '<p style="margin:0;color:var(--fg2);white-space:pre-line;max-width:40rem">' + esc(site['ที่อยู่']) + '</p>' : '') + '<div class="copy">© ' + new Date().getFullYear() + ' ' + esc(site['ชื่อแกลเลอรี']) + ' · <a href="#admin" style="color:var(--muted)">สำหรับผู้ดูแล</a></div></div></footer>';
     if (ui.open >= 0 && ui.open < L.length) h += viewer(L);
     app.innerHTML = h;
     document.body.style.overflow = ui.open >= 0 ? 'hidden' : '';
