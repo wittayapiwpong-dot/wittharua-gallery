@@ -189,7 +189,8 @@ dl.spec dt{color:var(--muted)} dl.spec dd{margin:0;overflow-wrap:anywhere}
 .lk-plus:hover{background:var(--plate)}
 .lk-name{margin:0;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.4;overflow-wrap:anywhere}
 .lk-meta{margin:0;color:var(--muted);font-size:14px}
-.lk-cta{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:15px;margin-top:4px}
+.lk-cta{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;width:auto;min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;font:inherit;font-size:13px;margin-top:0}
+.lk-acts{display:flex;flex-wrap:wrap;gap:8px}
 .lk-cta:hover{background:#000}
 .lk-cta.ghost{background:transparent;color:var(--fg)}
 .lk-cta.ghost:hover{background:#fff}
@@ -274,8 +275,9 @@ var TAB_SITE = 'ข้อมูลเว็บ';
   function panel(it){
     var h = '';
     h += '<h3 class="lk-name">' + esc(it.name) + '</h3>';
-    if (st(it) === 'ask') h += '<button type="button" class="lk-cta" data-act="ask"><span>สอบถามองค์นี้</span><span aria-hidden="true">→</span></button>';
-    h += '<button type="button" class="lk-cta ghost" data-act="sview" data-side="' + ui.ss + '"><span>ดูรายละเอียดทั้งหมด</span><span aria-hidden="true">→</span></button>';
+    h += '<div class="lk-acts">';
+    if (st(it) === 'ask') h += '<button type="button" class="lk-cta" data-act="ask"><span>สอบถาม</span><span aria-hidden="true">→</span></button>';
+    h += '<button type="button" class="lk-cta ghost" data-act="sview" data-side="' + ui.ss + '"><span>ดูรายละเอียด</span><span aria-hidden="true">→</span></button></div>';
     return h;
   }
   function look(L){
