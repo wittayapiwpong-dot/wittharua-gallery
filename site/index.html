@@ -461,6 +461,14 @@ var TAB_SITE = 'ข้อมูลเว็บ';
 #admin .photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #admin .photo .thumb{width:84px;height:105px}
 #admin .empty{color:var(--muted);padding-block:24px}
+#admin .seg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+#admin .seg-b{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--fg2);cursor:pointer;font:inherit;font-size:14px}
+#admin .seg-b:hover{border-color:var(--fg)}
+#admin .seg-b[disabled]{opacity:.5;cursor:default}
+#admin .seg-b.seg-show[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:#fff}
+#admin .seg-b.seg-ask[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#admin .seg-b.seg-sold[aria-pressed="true"]{background:#A8462F;border-color:#A8462F;color:#fff}
+#admin .seg-wait{color:var(--muted);font-size:13px}
 </style>
 <div id="admin" hidden></div>
 <script>
@@ -512,12 +520,20 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     h += '<div class="list">';
     ui.items.forEach(function(it, i){
       var hidden = /ไม่/.test(it.show), t = img(it.front);
-      h += '<div class="li"><div class="thumb">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : AM) + '</div><div class="t"><b>' + esc(it.name) + (hidden ? '<span class="tag">ไม่แสดง</span>' : '') + ' <span class="st st-' + (/ขาย/.test(it.status) ? 'sold' : /สอบถาม/.test(it.status) ? 'ask' : 'show') + '" style="margin-left:6px;vertical-align:middle">' + (/ขาย/.test(it.status) ? 'ขายแล้ว' : /สอบถาม/.test(it.status) ? 'สอบถาม' : 'โชว์') + '</span></b><span>' + esc([it.cat, it.era, it.material].filter(Boolean).join(' · ')) + '</span></div><div class="acts">';
+      h += '<div class="li"><div class="thumb">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : AM) + '</div><div class="t"><b>' + esc(it.name) + (hidden ? '<span class="tag">ไม่แสดง</span>' : '') + '</b><span>' + esc([it.cat, it.era, it.material].filter(Boolean).join(' · ')) + '</span>' + seg(it, i) + '</div><div class="acts">';
       if (ui.del === i) h += '<div class="confirm">ลบองค์นี้ออกจากชีต?<button type="button" class="btn danger" data-delyes="' + i + '"' + (ui.saving ? ' disabled' : '') + '>ลบ</button><button type="button" class="btn" data-act="delno">ไม่ลบ</button></div>';
       else h += '<button type="button" class="btn" data-edit="' + i + '">แก้ไข</button><button type="button" class="btn danger" data-del="' + i + '">ลบ</button>';
       h += '</div></div>';
     });
     return h + '</div>';
+  }
+  function stv(v){ return /ขาย/.test(v) ? 'ขายแล้ว' : /สอบถาม/.test(v) ? 'สอบถาม' : 'โชว์'; }
+  function seg(it, i){
+    var cur = stv(it.status), busy = ui.stBusy === i;
+    return '<div class="seg" role="group" aria-label="สถานะของ ' + esc(it.name) + '">' + ['โชว์', 'สอบถาม', 'ขายแล้ว'].map(function(o){
+      var k = o === 'ขายแล้ว' ? 'sold' : o === 'สอบถาม' ? 'ask' : 'show';
+      return '<button type="button" class="seg-b seg-' + k + '" data-st="' + i + '|' + o + '" aria-pressed="' + (o === cur) + '"' + (busy || ui.saving ? ' disabled' : '') + '>' + o + '</button>';
+    }).join('') + (busy ? '<span class="seg-wait">กำลังบันทึก…</span>' : '') + '</div>';
   }
   function photo(side, label){
     var d = ui.draft, src = d[side + 'Data'] || img(d[side]);
@@ -578,8 +594,17 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     shrink(e.target.files[0]).then(function(u){ ui.draft[side + 'Data'] = u; ui.msg = ''; render(); }).catch(function(){ ui.msg = 'เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'; ui.err = true; render(); });
   });
   app.addEventListener('click', function(e){
-    var t = e.target.closest('[data-act],[data-edit],[data-del],[data-delyes],[data-rm]'); if (!t) return;
+    var t = e.target.closest('[data-act],[data-edit],[data-del],[data-delyes],[data-rm],[data-st]'); if (!t) return;
     var a = t.getAttribute('data-act');
+    if (t.hasAttribute('data-st')) {
+      var sp = t.getAttribute('data-st').split('|'), si = +sp[0], it0 = ui.items[si];
+      if (!it0 || stv(it0.status) === sp[1] || ui.stBusy != null) return;
+      ui.stBusy = si; ui.msg = ''; render();
+      api({ action: 'update', row: it0.row, expectName: it0.name, item: Object.assign({}, it0, { status: sp[1] }) }).then(function(){
+        it0.status = sp[1]; ui.stBusy = null; ui.changed = true; ui.err = false; ui.msg = 'เปลี่ยนสถานะ “' + it0.name + '” เป็น ' + sp[1] + ' แล้ว'; render();
+      }).catch(function(er){ ui.stBusy = null; fail(er); });
+      return;
+    }
     if (a === 'close') return close();
     if (a === 'logout') return logout();
     if (a === 'reload') { ui.msg = ''; return load(); }
