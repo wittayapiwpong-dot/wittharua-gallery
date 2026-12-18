@@ -710,10 +710,23 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     app.innerHTML = header() + (!ui.pw ? loginView() : '<main class="wrap panel">' + (ui.edit === 'bulk' ? bulkView() : ui.edit ? formView() : listView()) + '</main>');
   }
   function keep(){ if (!ui.draft) return; FIELDS.concat([['show'], ['status']]).forEach(function(f){ var el = document.getElementById('f-' + f[0]); if (el) ui.draft[f[0]] = el.value; }); }
+  function asDataUrl(file){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(String(fr.result)); };
+      fr.onerror = function(){ rej(); };
+      fr.readAsDataURL(file);
+    });
+  }
   function shrink(file){
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function(){
+        // ไฟล์ที่เตรียมมาสำหรับเว็บแล้ว (PNG/WebP ขนาดพอดี) ส่งต้นฉบับไปเลย คงสีและโปรไฟล์สีเดิมไว้ครบ
+        if (/image\/(png|webp)/.test(file.type || '') && file.size <= 6e6 && Math.max(im.width, im.height) <= 2600) {
+          URL.revokeObjectURL(url);
+          return asDataUrl(file).then(res, rej);
+        }
         var s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas');
         c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
         var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
