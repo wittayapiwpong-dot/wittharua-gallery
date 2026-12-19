@@ -765,12 +765,12 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
     return new Promise(function(res, rej){
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function(){
-        // ไฟล์ที่เตรียมมาสำหรับเว็บแล้ว (PNG/WebP ขนาดพอดี) ส่งต้นฉบับไปเลย คงสีและโปรไฟล์สีเดิมไว้ครบ
-        if (/image\/(png|webp)/.test(file.type || '') && file.size <= 6e6 && Math.max(im.width, im.height) <= 2600) {
+        // ไฟล์เล็กที่เตรียมมาสำหรับเว็บแล้ว ส่งต้นฉบับไปเลย
+        if (/image\/(png|webp)/.test(file.type || '') && file.size <= 5e5 && Math.max(im.width, im.height) <= 1800) {
           URL.revokeObjectURL(url);
           return asDataUrl(file).then(res, rej);
         }
-        var s = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        var s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
         c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
         var g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
         var clear = false;
@@ -779,9 +779,12 @@ var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyohRmDnVFkgBIWJQgjNdb
           for (var i = 3; i < d.length; i += 40) { if (d[i] < 250) { clear = true; break; } }
         } catch (er) { clear = /\.png$|\.webp$/i.test(file.name || '') || /png|webp/.test(file.type || ''); }
         URL.revokeObjectURL(url);
-        if (!clear) { var c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height; var g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, c2.width, c2.height); g2.drawImage(c, 0, 0); return res(c2.toDataURL('image/jpeg', 0.78)); }
-        var w = c.toDataURL('image/webp', 0.88);
-        res(w.indexOf('data:image/webp') === 0 ? w : c.toDataURL('image/png'));
+        var w = c.toDataURL('image/webp', 0.9);
+        if (w.indexOf('data:image/webp') === 0) return res(w);
+        if (clear) return res(c.toDataURL('image/png'));
+        var c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;
+        var g2 = c2.getContext('2d'); g2.fillStyle = '#fff'; g2.fillRect(0, 0, c2.width, c2.height); g2.drawImage(c, 0, 0);
+        res(c2.toDataURL('image/jpeg', 0.84));
       };
       im.onerror = function(){ URL.revokeObjectURL(url); rej(); };
       im.src = url;
